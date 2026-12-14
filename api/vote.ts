@@ -13,16 +13,6 @@ export default async function handler(
 ) {
   console.log("API Function /api/vote Start");
 
-  // --- VERIFICACIÓN MANUAL DE VARIABLES DE ENTORNO ---
-  console.log("Checking Environment Variables:");
-  console.log(`KV_REST_API_URL Exists: ${!!process.env.KV_REST_API_URL}`); // Log true/false if it exists
-  console.log(`KV_REST_API_TOKEN Exists: ${!!process.env.KV_REST_API_TOKEN}`); // Log true/false if it exists
-  // Opcional: Loguear parte de la URL para confirmar que es la correcta (¡NUNCA loguear el TOKEN completo!)
-  if (process.env.KV_REST_API_URL) {
-    console.log(`KV_REST_API_URL Starts With: ${process.env.KV_REST_API_URL.substring(0, 20)}...`);
-  }
-  // --- FIN VERIFICACIÓN ---
-
   if (req.method !== 'POST') {
     console.log("API Function End - Method Not Allowed");
     res.setHeader('Allow', ['POST']);
@@ -36,8 +26,6 @@ export default async function handler(
     console.log("Attempting initial KV connection test (kv.get('test-connection'))");
     await kv.get('test-connection');
     console.log("Initial KV connection test successful.");
-
-    console.log("Request Body:", req.body);
 
     if (typeof req.body !== 'object' || req.body === null) {
         console.log("API Function End - Invalid Body");
