@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NightScene from '@/components/home/NightScene.astro';
+import nexusSprite from '@/assets/nexus/nexus-saludo.webp';
+---
+
+<BaseLayout title="Página no encontrada">
+  <section class="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
+    <div class="relative min-h-[560px] overflow-hidden rounded-[18px] border border-linea md:aspect-[2/1]">
+      <NightScene class="absolute inset-0 size-full" />
+      <Image src={nexusSprite} alt="" class="absolute bottom-[-60%] right-[-12%] h-[150%] w-auto opacity-90 md:right-[6%]" />
+      <p class="nota-tl absolute inset-x-5 top-5 m-0 text-center text-base">
+        TL Note: 404 significa que esta escena se quedó en la sala de montaje.
+      </p>
+      <div class="absolute inset-x-5 bottom-10 text-center">
+        <h1 class="subtitulo m-0 text-[clamp(30px,5vw,52px)] leading-tight">Esta página no está en el episodio.</h1>
+        <a href="/" class="mt-6 inline-block rounded-full bg-magenta px-6 py-3 font-bold text-noche no-underline hover:text-noche">Volver al inicio</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

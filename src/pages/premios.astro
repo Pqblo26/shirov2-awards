@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import { awardCategoryCount, awardGroups } from '@/data/awards';
+
+const editionYear = 2025;
+const winners = (await getCollection('premios')).filter((entry) => entry.data.year === editionYear);
+const winnerFor = (category: string) => winners.find((entry) => entry.data.category === category)?.data;
+---
+
+<BaseLayout title={`Shiro Awards ${editionYear}`} description={`Los ${awardCategoryCount} premios de la comunidad de Shiro Nexus al anime de ${editionYear}.`}>
+  <section class="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+    <ChapterHeading timecode="16:20" label="ENDING" title={`Shiro Awards ${editionYear}`} headingLevel="h1">
+      <p class="mt-3 max-w-[620px] text-[17px] leading-relaxed text-suave">
+        {awardCategoryCount} categorías votadas por la comunidad. Cada ganador se anuncia aquí en cuanto cierra su votación.
+      </p>
+    </ChapterHeading>
+    <div class="grid gap-x-12 gap-y-14 md:grid-cols-2">
+      {
+        awardGroups.map((group) => (
+          <section aria-labelledby={`grupo-${group.name}`}>
+            <h2 id={`grupo-${group.name}`} class="m-0 border-b border-linea pb-3 font-display text-xl tracking-[0.06em] text-magenta">
+              {group.name}
+            </h2>
+            <dl class="m-0">
+              {group.categories.map((category) => {
+                const winner = winnerFor(category);
+                return (
+                  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] items-baseline gap-6 border-b border-linea/60 py-3.5">
+                    <dt class="text-[13px] uppercase tracking-[0.14em] text-tenue">{category}</dt>
+                    <dd class="m-0">
+                      {winner ? (
+                        <>
+                          <span class="text-lg font-bold">{winner.winner}</span>
+                          {winner.detail && <span class="block text-sm text-tenue">{winner.detail}</span>}
+                        </>
+                      ) : (
+                        <span class="font-mono text-sm text-apagado">Por anunciar</span>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
+        ))
+      }
+    </div>
+    <p class="mt-14 text-suave">
+      ¿Quieres decidir quién gana? Las categorías se votan en <a href="/votaciones" class="font-bold">Votaciones</a>.
+    </p>
+  </section>
+</BaseLayout>

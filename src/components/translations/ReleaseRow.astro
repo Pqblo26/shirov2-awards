@@ -1,0 +1,29 @@
+---
+import { episodeMarker, releaseFilename, statusLabels, episodeProgress, type Translation } from '@/lib/translations';
+
+interface Props {
+  translation: Translation;
+}
+
+const { translation } = Astro.props;
+const { title, status } = translation.data;
+const marker = episodeMarker(translation);
+const ongoing = status === 'en-curso';
+---
+
+<a
+  href={`/traducciones/${translation.id}`}
+  class="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-[18px] border-b border-linea px-3 py-4 no-underline hover:bg-[#17142a]"
+>
+  <span class="text-center">
+    <span class="block font-mono text-[10px] uppercase tracking-[0.1em] text-tenue">{marker.label}</span>
+    <span class="subtitulo block text-[34px] leading-tight [-webkit-text-stroke-width:6px]">{marker.value}</span>
+  </span>
+  <span class="min-w-0">
+    <span class="block text-lg font-bold">{title}</span>
+    <span class="mt-1.5 block truncate font-mono text-xs text-apagado">{releaseFilename(translation)}</span>
+  </span>
+  <span class:list={['rounded-full border px-2.5 py-1 font-mono text-xs', ongoing ? 'border-cian text-cian' : 'border-linea text-tenue']}>
+    {ongoing ? episodeProgress(translation) : statusLabels[status]}
+  </span>
+</a>

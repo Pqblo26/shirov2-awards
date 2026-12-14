@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import nexusSprite from '@/assets/nexus/nexus-saludo.webp';
+import { site } from '@/data/site';
+
+const team = [{ name: 'Pablo (Shiro)', roles: ['Fundador', 'Webmaster', 'Traductor'] }];
+const joinRoles = ['Traducción', 'Corrección', 'Edición y karaoke', 'Encoding', 'Control de calidad'];
+---
+
+<BaseLayout title="Sobre mí" description="Quién hay detrás de Shiro Nexus y ShiroSubs, y cómo unirte al equipo.">
+  <section class="mx-auto grid max-w-7xl items-start gap-12 px-5 pt-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div>
+      <ChapterHeading timecode="22:40" label="EXTRA" title="Sobre mí" headingLevel="h1" />
+      <div class="max-w-[680px] space-y-5 text-[17px] leading-relaxed text-suave">
+        <p>
+          Soy Pablo, aunque por aquí casi todo el mundo me conoce como Shiro. Shiro Nexus empezó como un sitio donde juntar las cosas que hago por
+          gusto: subtitular anime que no llega traducido al español, votar con la comunidad lo mejor de cada temporada y, de paso, aprender a hacer webs.
+        </p>
+        <p>
+          ShiroSubs es el fansub de la casa. Traducimos, corregimos, editamos y codificamos cada episodio con calma, porque preferimos tardar un poco más a
+          sacar algo hecho deprisa.
+        </p>
+      </div>
+
+      <h2 class="mt-16 font-display text-3xl">El equipo</h2>
+      <ul class="mt-6 space-y-4">
+        {
+          team.map((member) => (
+            <li class="rounded-[14px] border border-linea bg-panel px-6 py-5">
+              <p class="m-0 text-lg font-bold">{member.name}</p>
+              <p class="mt-1 font-mono text-[13px] text-tenue">{member.roles.join(' · ')}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 class="mt-16 font-display text-3xl">¿Te unes?</h2>
+      <p class="mt-4 max-w-[680px] text-[17px] leading-relaxed text-suave">
+        Siempre viene bien una mano. No hace falta experiencia, solo ganas y algo de constancia. Buscamos gente para:
+      </p>
+      <ul class="mt-5 flex flex-wrap gap-2.5 font-mono text-[13px]">
+        {joinRoles.map((role) => <li class="rounded-full border border-linea px-3.5 py-1.5 text-suave">{role}</li>)}
+      </ul>
+      <p class="mt-6 text-[17px] text-suave">
+        Escríbeme por <a href={site.links.find((link) => link.label === 'Discord')?.href} class="font-bold" rel="noopener" target="_blank">Discord</a> y lo hablamos.
+      </p>
+
+      <h2 class="mt-16 font-display text-3xl">Dónde encontrarme</h2>
+      <ul class="mt-6 flex flex-wrap gap-3">
+        {
+          site.links.map((link) => (
+            <li>
+              <a href={link.href} rel="me noopener" target="_blank" class="block rounded-[10px] border border-linea px-5 py-3 font-bold text-texto no-underline hover:border-magenta">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <aside class="relative hidden overflow-hidden rounded-[18px] border border-linea bg-panel lg:block" aria-label="Nexus">
+      <Image src={nexusSprite} alt="Nexus, la mascota de Shiro Nexus, saludando" class="mx-auto mt-8 h-[520px] w-auto" />
+      <p class="nota-tl absolute inset-x-5 bottom-5 m-0">
+        <strong>TL Note:</strong> Nexus es la mascota de la web. Sí, siempre lleva las orejas de gato puestas.
+      </p>
+    </aside>
+  </section>
+</BaseLayout>

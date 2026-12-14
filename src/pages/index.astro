@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HeroEpisode from '@/components/home/HeroEpisode.astro';
+import WorkDesk from '@/components/home/WorkDesk.astro';
+import LatestReleases from '@/components/home/LatestReleases.astro';
+import AwardsCredits from '@/components/home/AwardsCredits.astro';
+import RankingTeaser from '@/components/home/RankingTeaser.astro';
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import VoteStage from '@/components/votes/VoteStage.astro';
+import { getTranslations } from '@/lib/translations';
+import { getCurrentTask } from '@/lib/work';
+import { getVotes } from '@/lib/votes';
+
+const translations = await getTranslations();
+const [featuredVote] = await getVotes();
+
+const current = await getCurrentTask();
+const subtitles = [
+  '¡Hola! Soy Nexus. Bienvenido a Shiro Nexus.',
+  'Aquí subtitulamos anime al español… con muchísimo mimo.',
+  'Cada temporada votamos lo mejor en los Shiro Awards.',
+  ...(current ? [`Ahora mismo vamos por el episodio ${current.task.data.episode} de ${current.translation.data.title}.`] : []),
+];
+---
+
+<BaseLayout>
+  <HeroEpisode subtitles={subtitles} />
+  <WorkDesk />
+  <LatestReleases translations={translations.slice(0, 6)} />
+  {
+    featuredVote && (
+      <section id="votacion" class="mx-auto max-w-7xl px-5 pt-28 sm:px-8">
+        <ChapterHeading
+          timecode="11:45"
+          label="CAPÍTULO 3"
+          title="Votación"
+          link={{ href: `/votaciones/${featuredVote.id}`, label: 'Ver la votación' }}
+        />
+        <VoteStage vote={featuredVote} />
+      </section>
+    )
+  }
+  <AwardsCredits year={2025} />
+  <RankingTeaser />
+</BaseLayout>

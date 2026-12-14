@@ -1,0 +1,23 @@
+---
+interface Props {
+  timecode: string;
+  label: string;
+  title: string;
+  link?: { href: string; label: string };
+  headingLevel?: 'h1' | 'h2';
+}
+
+const { timecode, label, title, link, headingLevel: Heading = 'h2' } = Astro.props;
+---
+
+<div class="mb-9">
+  <p class="m-0 font-mono text-[13px] tracking-[0.1em]">
+    <span class="text-magenta">{timecode}</span>
+    <span class="text-tenue">· {label}</span>
+  </p>
+  <div class="mt-2.5 flex flex-wrap items-end justify-between gap-4">
+    <Heading class="m-0 font-display text-[clamp(38px,9vw,56px)] leading-none">{title}</Heading>
+    {link && <a href={link.href} class="font-bold">{link.label} →</a>}
+  </div>
+  <slot />
+</div>

@@ -1,0 +1,54 @@
+---
+import { workStages } from '@/data/site';
+import { getCurrentTask } from '@/lib/work';
+
+const current = await getCurrentTask();
+const task = current?.task;
+const translation = current?.translation;
+const currentIndex = task ? workStages.findIndex((stage) => stage.id === task.data.stage) : -1;
+---
+
+{
+  task && translation && (
+    <section id="mesa" class="mx-auto max-w-7xl px-5 pt-[88px] sm:px-8">
+      <div class="flex flex-wrap items-center gap-8 rounded-[18px] border border-linea bg-panel px-8 py-7">
+        <div class="flex-[1_1_300px]">
+          <p class="m-0 font-mono text-[13px] tracking-[0.1em]">
+            <span class="text-magenta">01:30</span> <span class="text-tenue">· EN LA MESA DE TRABAJO</span>
+          </p>
+          <a href={`/traducciones/${translation.id}`} class="mt-3 block font-display text-[30px] leading-tight no-underline">
+            {translation.data.title}
+          </a>
+          <p class="mt-1.5 text-base text-tenue">Episodio {task.data.episode}</p>
+        </div>
+        <ol class="grid flex-[2_1_560px] grid-cols-3 gap-2 font-mono text-xs sm:grid-cols-6" aria-label="Fases del episodio">
+          {workStages.map((stage, index) => {
+            const isCurrent = index === currentIndex;
+            const isDone = index < currentIndex;
+            return (
+              <li
+                aria-current={isCurrent ? 'step' : undefined}
+                class:list={[
+                  'rounded-[10px] p-3 [overflow-wrap:anywhere]',
+                  isCurrent ? 'border-[1.5px] border-magenta bg-[#2a1230]' : 'border border-linea',
+                  isDone ? 'text-cian' : !isCurrent && 'text-apagado',
+                ]}
+              >
+                <span class:list={['block font-semibold', isCurrent && 'text-magenta']}>{stage.code}</span>
+                <span class="mt-1 block">{isCurrent ? stage.active : isDone ? 'Hecho' : stage.label}</span>
+                {isCurrent && (
+                  <>
+                    <span class="mt-2.5 block h-1 rounded-sm bg-[#3d2440]">
+                      <span class="block h-full bg-magenta" style={{ width: `${task.data.progress}%` }} />
+                    </span>
+                    <span class="mt-1.5 block">{task.data.progress}%</span>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  )
+}

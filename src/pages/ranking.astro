@@ -1,0 +1,33 @@
+---
+import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import RankingBoard from '@/components/ranking/RankingBoard';
+import nexusFace from '@/assets/nexus/nexus-cara.webp';
+import { seasonLabels } from '@/lib/season';
+
+const entries = (await getCollection('temporada')).filter((entry) => entry.data.inRanking);
+const latestYear = Math.max(...entries.map((entry) => entry.data.year));
+const current = entries.filter((entry) => entry.data.year === latestYear);
+const season = current[0] ? `${seasonLabels[current[0].data.season]} ${latestYear}` : '';
+const anime = current
+  .map((entry) => ({ id: entry.id, title: entry.data.title, image: entry.data.image }))
+  .sort((a, b) => a.title.localeCompare(b.title, 'es'));
+const mascot = await getImage({ src: nexusFace, width: 96, height: 96 });
+---
+
+<BaseLayout title="Ranking semanal" description="Ordena los animes de la temporada y descarga tu top como imagen.">
+  <section class="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+    <ChapterHeading timecode="20:05" label={season.toUpperCase()} title="Ranking semanal" headingLevel="h1">
+      <p class="mt-3 max-w-[620px] text-[17px] leading-relaxed text-suave">Ordena la temporada a tu gusto y descárgalo como imagen para compartirlo.</p>
+    </ChapterHeading>
+    {
+      anime.length > 0 ? (
+        <RankingBoard client:load anime={anime} season={season} mascotUrl={mascot.src} />
+      ) : (
+        <p class="subtitulo text-2xl">Todavía no hay animes en la temporada actual.</p>
+      )
+    }
+  </section>
+</BaseLayout>

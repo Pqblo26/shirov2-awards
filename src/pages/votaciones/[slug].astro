@@ -1,0 +1,37 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import VoteStage from '@/components/votes/VoteStage.astro';
+import { getVotes, voteSchedule, type Vote } from '@/lib/votes';
+
+export async function getStaticPaths() {
+  const votes = await getVotes();
+  return votes.map((vote) => ({ params: { slug: vote.id }, props: { vote } }));
+}
+
+interface Props {
+  vote: Vote;
+}
+
+const { vote } = Astro.props;
+const { Content } = await render(vote);
+---
+
+<BaseLayout title={vote.data.title} description={vote.data.question}>
+  <section class="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+    <ChapterHeading
+      timecode="11:45"
+      label={vote.data.category.toUpperCase()}
+      title={vote.data.title}
+      headingLevel="h1"
+      link={{ href: '/votaciones', label: 'Todas las votaciones' }}
+    >
+      <div class="mt-3 max-w-[620px] text-[17px] leading-relaxed text-suave">
+        <Content />
+      </div>
+      <p class="mt-2 font-mono text-[13px] text-apagado">{voteSchedule(vote)}</p>
+    </ChapterHeading>
+    <VoteStage vote={vote} />
+  </section>
+</BaseLayout>

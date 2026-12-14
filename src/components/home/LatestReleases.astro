@@ -1,0 +1,46 @@
+---
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import CoverImage from '@/components/translations/CoverImage.astro';
+import ReleaseRow from '@/components/translations/ReleaseRow.astro';
+import DownloadButton from '@/components/translations/DownloadButton.astro';
+import { formatDate } from '@/lib/dates';
+import { formatLabels, releaseFilename, statusLabels, type Translation } from '@/lib/translations';
+
+interface Props {
+  translations: Translation[];
+}
+
+const [featured, ...rest] = Astro.props.translations;
+---
+
+<section id="lanzamientos" class="mx-auto max-w-7xl px-5 pt-[104px] sm:px-8">
+  <ChapterHeading timecode="04:10" label="CAPÍTULO 2" title="Lanzamientos" link={{ href: '/traducciones', label: 'Todas las traducciones' }} />
+  {
+    featured && (
+      <div class="flex flex-wrap gap-10">
+        <article class="flex flex-[1_1_420px] flex-wrap content-start gap-7">
+          <a href={`/traducciones/${featured.id}`} class="flex-[0_0_240px]">
+            <CoverImage src={featured.data.cover} alt={`Portada de ${featured.data.title}`} width={240} class="w-[240px]" />
+          </a>
+          <div class="min-w-0 flex-[1_1_220px]">
+            <span class="inline-block rounded bg-cian px-2 py-1 font-mono text-[11px] tracking-[0.1em] text-noche">NUEVO</span>
+            <h3 class="mt-3.5 font-display text-[38px] leading-[1.05]">
+              <a href={`/traducciones/${featured.id}`} class="no-underline">{featured.data.title}</a>
+            </h3>
+            <p class="mt-2.5 text-sm text-tenue">
+              {formatLabels[featured.data.format]} · {statusLabels[featured.data.status]} · {formatDate(featured.data.publishedAt)}
+            </p>
+            <p class="mt-4 line-clamp-4 text-base leading-relaxed text-suave">{featured.body?.split('\n')[0]}</p>
+            <p class="mt-[18px] rounded-lg border border-linea bg-panel px-3 py-2.5 font-mono text-xs text-tenue [overflow-wrap:anywhere]">
+              {releaseFilename(featured)}
+            </p>
+            {featured.data.downloads[0] && <DownloadButton download={featured.data.downloads[0]} class="mt-4" />}
+          </div>
+        </article>
+        <div class="min-w-0 flex-[1_1_480px] border-t border-linea">
+          {rest.map((translation) => <ReleaseRow translation={translation} />)}
+        </div>
+      </div>
+    )
+  }
+</section>

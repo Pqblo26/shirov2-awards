@@ -1,0 +1,53 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const stars = [
+  [120, 90, 1.6], [260, 190, 1.2], [540, 70, 1.8], [700, 160, 1.1], [860, 60, 1.4],
+  [980, 120, 1], [1400, 80, 1.6], [1500, 170, 1.2], [640, 260, 1], [420, 320, 1.3],
+];
+const windows = [
+  [556, 596, 1], [576, 596, 0.5], [556, 616, 0.5], [596, 636, 1], [848, 606, 1], [868, 606, 1],
+  [848, 626, 0.4], [888, 646, 1], [1236, 640, 0.6], [1256, 660, 1], [146, 652, 1], [166, 672, 0.5],
+];
+---
+
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class={className} aria-hidden="true">
+  <defs>
+    <linearGradient id="cielo-noche" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d0a22"></stop>
+      <stop offset="0.55" stop-color="#2a1446"></stop>
+      <stop offset="1" stop-color="#6a2058"></stop>
+    </linearGradient>
+    <radialGradient id="halo-luna">
+      <stop offset="0" stop-color="#ffe6d2" stop-opacity="0.45"></stop>
+      <stop offset="1" stop-color="#ffe6d2" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#cielo-noche)"></rect>
+  <g fill="#fff" opacity="0.75">
+    {stars.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
+  </g>
+  <circle cx="1140" cy="260" r="300" fill="url(#halo-luna)"></circle>
+  <circle cx="1140" cy="260" r="118" fill="#fbefe4"></circle>
+  <path d="M0 640h90v-70h60v40h80v-110h70v90h50v-40h90v120h60v-60h110v30h70v-140h80v100h60v-50h90v80h70v-30h120v-90h60v70h90v-40h80v100h70v-60h90v40h60V900H0z" fill="#26143c"></path>
+  <path d="M0 720h140v-90h110v60h70v-150h130v120h60v-70h120v110h90v-60h80v-120h140v150h70v-40h100v80h90v-110h120v90h80v-50h110v70h90V900H0z" fill="#130b22"></path>
+  <g fill="#ffc977">
+    {windows.map(([x, y, opacity]) => <rect x={x} y={y} width="10" height="8" opacity={opacity} />)}
+  </g>
+  <rect y="860" width="1600" height="40" fill="#07050d"></rect>
+  <g fill="#06040b">
+    <rect x="34" width="22" height="900"></rect>
+    <rect y="92" width="96" height="12"></rect>
+    <rect y="150" width="84" height="10"></rect>
+    <rect x="82" y="80" width="8" height="14"></rect>
+    <rect x="72" y="138" width="8" height="14"></rect>
+  </g>
+  <g fill="none" stroke="#06040b" stroke-width="3">
+    <path d="M86 92Q820 230 1600 150"></path>
+    <path d="M76 150Q860 300 1600 215"></path>
+    <path d="M60 98Q900 330 1600 270"></path>
+  </g>
+</svg>

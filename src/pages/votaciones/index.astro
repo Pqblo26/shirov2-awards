@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import { getVotes, voteSchedule, voteStateOf } from '@/lib/votes';
+import { voteStateLabels } from '@/lib/vote-state';
+
+const votes = await getVotes();
+---
+
+<BaseLayout title="Votaciones" description="Vota lo mejor de cada temporada y elige a los ganadores de los Shiro Awards.">
+  <section class="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+    <ChapterHeading timecode="11:45" label="CAPÍTULO 3" title="Votaciones" headingLevel="h1">
+      <p class="mt-3 max-w-[620px] text-[17px] leading-relaxed text-suave">
+        Cada votación tiene sus fechas. Mientras está abierta, cada persona puede votar una vez.
+      </p>
+    </ChapterHeading>
+    {
+      votes.length > 0 ? (
+        <ul class="grid gap-5 md:grid-cols-2">
+          {votes.map((vote) => {
+            const state = voteStateOf(vote);
+            return (
+              <li>
+                <a href={`/votaciones/${vote.id}`} class="group block rounded-[18px] border border-linea bg-panel p-7 no-underline transition-colors hover:border-magenta">
+                  <p class="m-0 flex flex-wrap items-center justify-between gap-3 font-mono text-xs tracking-[0.1em]">
+                    <span class="text-tenue">{vote.data.category.toUpperCase()}</span>
+                    <span
+                      class:list={['rounded-full border px-2.5 py-0.5', state === 'abierta' ? 'border-cian text-cian' : 'border-linea text-tenue']}
+                      data-vote-state
+                      data-opens-at={vote.data.opensAt.toISOString()}
+                      data-closes-at={vote.data.closesAt.toISOString()}
+                    >
+                      {voteStateLabels[state]}
+                    </span>
+                  </p>
+                  <h2 class="mt-4 font-display text-[28px] leading-tight text-texto group-hover:text-magenta">{vote.data.title}</h2>
+                  <p class="mt-2 text-suave">{vote.data.question}</p>
+                  <p class="mt-5 font-mono text-[13px] text-apagado">
+                    {voteSchedule(vote)} · {vote.data.nominees.length} candidatos
+                  </p>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="subtitulo text-2xl">No hay votaciones todavía. ¡Pronto habrá!</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  import { getVoteState, voteStateLabels } from '@/lib/vote-state';
+
+  for (const badge of document.querySelectorAll<HTMLElement>('[data-vote-state]')) {
+    const state = getVoteState(new Date(badge.dataset.opensAt!), new Date(badge.dataset.closesAt!));
+    badge.textContent = voteStateLabels[state];
+    badge.classList.toggle('border-cian', state === 'abierta');
+    badge.classList.toggle('text-cian', state === 'abierta');
+    badge.classList.toggle('border-linea', state !== 'abierta');
+    badge.classList.toggle('text-tenue', state !== 'abierta');
+  }
+</script>

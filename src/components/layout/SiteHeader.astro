@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import nexusFace from '@/assets/nexus/nexus-cara.webp';
+import { navigation, site } from '@/data/site';
+
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+---
+
+<header class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
+  <a href="/" class="flex items-center gap-3 no-underline" aria-label={`${site.name}, inicio`}>
+    <Image src={nexusFace} alt="" width={84} height={84} class="size-[42px] rounded-full border-2 border-magenta bg-[#2a1230]" />
+    <span class="font-display text-[19px] tracking-wide">SHIRO NEXUS</span>
+  </a>
+  <nav aria-label="Principal">
+    <ul class="flex flex-wrap gap-1 text-[15px] font-medium">
+      {
+        navigation.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class:list={[
+                'block rounded-lg px-3.5 py-2.5 no-underline',
+                isCurrent(item.href) ? 'bg-panel text-magenta' : 'text-texto',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

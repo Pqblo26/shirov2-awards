@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ChapterHeading from '@/components/ui/ChapterHeading.astro';
+import TranslationCard from '@/components/translations/TranslationCard.astro';
+import { formatLabels, getTranslations, statusLabels } from '@/lib/translations';
+
+const translations = await getTranslations();
+const statuses = [...new Set(translations.map((t) => t.data.status))];
+const formats = [...new Set(translations.map((t) => t.data.format))];
+---
+
+<BaseLayout title="Traducciones" description="Todas las traducciones de ShiroSubs: anime subtitulado al español en MKV 1080p.">
+  <section class="mx-auto max-w-7xl px-5 pt-10 sm:px-8" data-translation-browser>
+    <ChapterHeading timecode="04:10" label="ARCHIVO" title="Traducciones" headingLevel="h1">
+      <p class="mt-3 max-w-[620px] text-[17px] leading-relaxed text-suave">Todo lo que ha subtitulado ShiroSubs, de lo último a lo primero.</p>
+    </ChapterHeading>
+    <form class="mb-10 flex flex-wrap items-end gap-4" role="search" onsubmit="return false">
+      <label class="flex min-w-[240px] flex-1 flex-col gap-2 text-sm text-tenue">
+        Buscar por título
+        <input type="search" name="q" class="rounded-[10px] border border-linea bg-panel px-4 py-3 text-base text-texto placeholder:text-apagado" placeholder="Ej.: Yandere" />
+      </label>
+      <label class="flex flex-col gap-2 text-sm text-tenue">
+        Estado
+        <select name="status" class="rounded-[10px] border border-linea bg-panel px-4 py-3 text-base text-texto">
+          <option value="">Todos</option>
+          {statuses.map((status) => <option value={status}>{statusLabels[status]}</option>)}
+        </select>
+      </label>
+      <label class="flex flex-col gap-2 text-sm text-tenue">
+        Formato
+        <select name="format" class="rounded-[10px] border border-linea bg-panel px-4 py-3 text-base text-texto">
+          <option value="">Todos</option>
+          {formats.map((format) => <option value={format}>{formatLabels[format]}</option>)}
+        </select>
+      </label>
+    </form>
+    <ul class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5" data-results>
+      {translations.map((translation) => <TranslationCard translation={translation} />)}
+    </ul>
+    <p class="subtitulo mt-6 hidden text-center text-2xl" data-empty>No hay ninguna traducción con esos filtros.</p>
+  </section>
+</BaseLayout>
+
+<script>
+  const browser = document.querySelector<HTMLElement>('[data-translation-browser]');
+  const form = browser?.querySelector('form');
+  const items = browser ? [...browser.querySelectorAll<HTMLLIElement>('[data-results] > li')] : [];
+
+  form?.addEventListener('input', () => {
+    const data = new FormData(form);
+    const query = String(data.get('q') ?? '').trim().toLowerCase();
+    const status = String(data.get('status') ?? '');
+    const format = String(data.get('format') ?? '');
+    let visible = 0;
+    for (const item of items) {
+      const matches =
+        item.dataset.title!.includes(query) && (!status || item.dataset.status === status) && (!format || item.dataset.format === format);
+      item.hidden = !matches;
+      if (matches) visible += 1;
+    }
+    browser?.querySelector('[data-empty]')?.classList.toggle('hidden', visible > 0);
+  });
+</script>

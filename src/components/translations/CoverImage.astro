@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  class?: string;
+  eager?: boolean;
+}
+
+const { src, alt, width, class: className, eager = false } = Astro.props;
+---
+
+<Image
+  src={src}
+  alt={alt}
+  width={width}
+  height={Math.round(width * 1.5)}
+  loading={eager ? 'eager' : 'lazy'}
+  class:list={['aspect-[2/3] rounded-xl border border-linea bg-panel-alto object-cover', className]}
+/>
