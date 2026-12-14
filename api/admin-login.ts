@@ -26,8 +26,6 @@
         }
 
         try {
-            console.log("Request Body:", req.body);
-
             if (typeof req.body !== 'object' || req.body === null) {
                 console.log("API Function End - Invalid Body");
                 return res.status(400).json({ message: 'Cuerpo de la petición inválido o vacío.' });
